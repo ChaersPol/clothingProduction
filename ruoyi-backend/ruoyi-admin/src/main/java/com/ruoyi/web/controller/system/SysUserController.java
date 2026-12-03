@@ -124,6 +124,15 @@ public class SysUserController extends BaseController
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysUser user)
     {
+        // 登录账号不允许包含空格，前后空格会导致建出来的账号登录时匹配不上
+        if (StringUtils.isNotEmpty(user.getUserName()))
+        {
+            String userName = user.getUserName().trim();
+            if (!userName.equals(user.getUserName()) || userName.contains(" "))
+            {
+                return error("新增用户'" + user.getUserName() + "'失败，登录账号不能包含空格");
+            }
+        }
         deptService.checkDeptDataScope(user.getDeptId());
         roleService.checkRoleDataScope(user.getRoleIds());
         if (!userService.checkUserNameUnique(user))
@@ -151,6 +160,15 @@ public class SysUserController extends BaseController
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysUser user)
     {
+        // 登录账号不允许包含空格，前后空格会导致账号登录时匹配不上
+        if (StringUtils.isNotEmpty(user.getUserName()))
+        {
+            String userName = user.getUserName().trim();
+            if (!userName.equals(user.getUserName()) || userName.contains(" "))
+            {
+                return error("修改用户'" + user.getUserName() + "'失败，登录账号不能包含空格");
+            }
+        }
         userService.checkUserAllowed(user);
         userService.checkUserDataScope(user.getUserId());
         deptService.checkDeptDataScope(user.getDeptId());

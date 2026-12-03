@@ -511,6 +511,15 @@ public class SysUserServiceImpl implements ISysUserService
         {
             try
             {
+                // 导入的账号同样不能带空格，前后空格会导致建出来的账号登录时匹配不上
+                if (StringUtils.isNotEmpty(user.getUserName()))
+                {
+                    String userName = user.getUserName().trim();
+                    if (!userName.equals(user.getUserName()) || userName.contains(" "))
+                    {
+                        throw new ServiceException("登录账号[" + user.getUserName() + "]不能包含空格");
+                    }
+                }
                 // 验证是否存在这个用户
                 SysUser u = userMapper.selectUserByUserName(user.getUserName());
                 if (StringUtils.isNull(u))

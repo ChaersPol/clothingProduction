@@ -42,6 +42,11 @@ public class SysRegisterService
     public String register(RegisterBody registerBody)
     {
         String msg = "", username = registerBody.getUsername(), password = registerBody.getPassword();
+        // 账号不允许包含空格，前后空格会导致注册出来的用户无法用正常输入登录
+        if (StringUtils.isNotEmpty(username))
+        {
+            username = username.trim();
+        }
         SysUser sysUser = new SysUser();
         sysUser.setUserName(username);
 
@@ -59,6 +64,10 @@ public class SysRegisterService
         else if (StringUtils.isEmpty(password))
         {
             msg = "用户密码不能为空";
+        }
+        else if (username.contains(" "))
+        {
+            msg = "账号不能包含空格";
         }
         else if (username.length() < UserConstants.USERNAME_MIN_LENGTH
                 || username.length() > UserConstants.USERNAME_MAX_LENGTH)
